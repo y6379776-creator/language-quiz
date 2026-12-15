@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>西班牙语初级自主练习：存在与位置（hay / está）</title>
+  <style>
+    :root {
+      --primary: #1f5f99;
+      --primary-dark: #16466f;
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #5b6775;
+      --line: #dbe4ee;
+      --correct: #1b7f3b;
+      --correct-bg: #eaf7ee;
+      --wrong: #b3261e;
+      --wrong-bg: #fdecea;
+      --warn: #a15c00;
+      --warn-bg: #fff4df;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      padding: 12px;
+      line-height: 1.55;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header-card,
+    .question-card,
+    .score-box {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(31, 41, 51, 0.07);
+    }
+
+    .header-card {
+      padding: 18px 16px 14px;
+      margin-bottom: 12px;
+      border-top: 5px solid var(--primary);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--primary-dark);
+      letter-spacing: 0.2px;
+    }
+
+    .goal {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef5fc;
+      color: #24425c;
+      font-size: 14px;
+    }
+
+    .goal strong {
+      color: var(--primary-dark);
+    }
+
+    .sample {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-left: 4px solid #9db8d2;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #34495e;
+    }
+
+    .sample span[lang="es"] {
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #dfe8f1;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2f7fbf, #1f5f99);
+      transition: width 0.2s ease;
+    }
+
+    .message {
+      display: none;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f0cf91;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    #quizForm {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-card {
+      padding: 15px 14px 14px;
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .question-card.missing {
+      border-color: #e2a03f;
+      box-shadow: 0 0 0 3px rgba(226, 160, 63, 0.16);
+    }
+
+    .question-card.correct {
+      border-color: #a8d8b5;
+    }
+
+    .question-card.wrong {
+      border-color: #e6aaa5;
+    }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .q-number {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .q-tag {
+      font-size: 12px;
+      color: #49627a;
+      background: #edf4fa;
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .q-stem {
+      margin: 0 0 11px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #17212b;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label.opt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfdff;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      font-size: 15px;
+      line-height: 1.4;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    label.opt:hover {
+      border-color: #9bbad5;
+      background: #f3f8fd;
+    }
+
+    label.opt.selected {
+      border-color: var(--primary);
+      background: #edf5fc;
+      box-shadow: 0 0 0 2px rgba(31, 95, 153, 0.09);
+    }
+
+    label.opt.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      box-shadow: 0 0 0 2px rgba(27, 127, 59, 0.09);
+    }
+
+    label.opt.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      box-shadow: 0 0 0 2px rgba(179, 38, 30, 0.08);
+    }
+
+    label.opt input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex: 0 0 auto;
+      accent-color: var(--primary);
+    }
+
+    .opt-letter {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e8eff7;
+      color: #36536d;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    label.opt.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    label.opt.correct .opt-letter {
+      background: var(--correct);
+      color: #fff;
+    }
+
+    label.opt.wrong .opt-letter {
+      background: var(--wrong);
+      color: #fff;
+    }
+
+    .opt-text {
+      flex: 1 1 auto;
+      word-break: break-word;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      margin-left: auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #334e68;
+      border: 1px solid #cfdce9;
+      white-space: nowrap;
+    }
+
+    label.opt.correct .badge {
+      color: var(--correct);
+      border-color: #9fd3ae;
+    }
+
+    label.opt.wrong .badge {
+      color: var(--wrong);
+      border-color: #e3aaa5;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      background: #f8fafc;
+      border-left: 4px solid #9db8d2;
+      color: #33495f;
+    }
+
+    .question-card.correct .feedback {
+      display: block;
+      background: var(--correct-bg);
+      border-left-color: var(--correct);
+      color: #1d5c32;
+    }
+
+    .question-card.wrong .feedback {
+      display: block;
+      background: var(--wrong-bg);
+      border-left-color: var(--wrong);
+      color: #7f211b;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .answer-line {
+      margin-bottom: 5px;
+    }
+
+    .answer-line strong {
+      font-weight: 700;
+    }
+
+    .score-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 15px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #eef5fc;
+      border: 1px solid #c9dcef;
+      text-align: center;
+    }
+
+    .score-box.show {
+      display: block;
+    }
+
+    .btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 16px;
+      min-height: 46px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(31, 95, 153, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e4ecf5;
+      color: #2c455d;
+    }
+
+    .btn-secondary:hover {
+      background: #d6e2ef;
+    }
+
+    .btn-warn {
+      background: #f2d39a;
+      color: #6b3f00;
+    }
+
+    .btn-warn:hover {
+      background: #eac57d;
+    }
+
+    .btn-bar button {
+      flex: 1 1 150px;
+    }
+
+    .footer-note {
+      margin: 12px 2px 0;
+      font-size: 12px;
+      color: #7a8796;
+      text-align: center;
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding: 9px;
+      }
+
+      h1 {
+        font-size: 19px;
+      }
+
+      .q-stem {
+        font-size: 15.5px;
+      }
+
+      label.opt {
+        font-size: 14.5px;
+        padding: 8px 9px;
+      }
+
+      .badge {
+        font-size: 10.5px;
+        padding: 2px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header-card">
+      <h1>西班牙语初级自主练习：存在与位置</h1>
+
+      <p class="goal">
+        <strong>学习目标：</strong>完成后，学习者能用 <strong>hay</strong> 引入事物，用 <strong>está</strong> 定位已知的单数事物。
+      </p>
+
+      <div class="sample">
+        <span lang="es">Hay una farmacia cerca de aquí.</span> 附近有一家药店。<br>
+        <span lang="es">La farmacia está frente al banco.</span> 那家药店在银行对面。
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="progressText">已作答 0 / 5</span>
+          <span id="roundText">当前轮次：全部题目</span>
+        </div>
+        <div class="progress-bar" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="message" id="message" role="alert"></div>
+
+    <form id="quizForm" novalidate></form>
+
+    <div class="score-box" id="scoreBox" aria-live="polite"></div>
+
+    <div class="btn-bar">
+      <button type="button" class="btn-primary" id="submitBtn">交卷</button>
+      <button type="button" class="btn-warn" id="retryBtn" style="display:none;">只练错题</button>
+      <button type="button" class="btn-secondary" id="resetBtn" style="display:none;">全部重做</button>
+    </div>
+
+    <p class="footer-note">离线可用 · 不登录 · 不收集个人信息</p>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const allQuestions = [
+        {
+          id: 1,
+          tag: "理解",
+          stem: "En mi barrio ___ una panadería nueva.",
+          options: ["está", "hay", "es", "son"],
+          answer: 1,
+          explanation: "正确依据：句子首次引入“有一家新面包店”，表示某处存在某物，用 hay。其余选项：está 用于定位已知特指的单数事物；es 表身份、本质特征或单数主语；son 是复数变位，均不合适。"
+        },
+        {
+          id: 2,
+          tag: "理解",
+          stem: "La farmacia ___ enfrente del banco.",
+          options: ["está", "hay", "son", "es"],
+          answer: 0,
+          explanation: "正确依据：La farmacia 是已知特指的单数事物，说明它所在的位置，用 está。其余选项：hay 用于引入未特指的事物，不用于定位已知特指的单数事物；son 是复数变位；es 表身份或本质，不表位置。"
+        },
+        {
+          id: 3,
+          tag: "情境",
+          stem: "—¿Dónde compro las aspirinas? —En la esquina ___ una farmacia; la farmacia ___ al lado del hospital.",
+          options: ["hay / hay", "está / está", "está / hay", "hay / está"],
+          answer: 3,
+          explanation: "正确依据：第一空首次引入“有一家药店”，用 hay；第二空“那家药店”已特指，定位其位置用 está。其余选项：hay / hay 第二空误用存在表达；está / está 第一空误用定位特指；está / hay 两空用法颠倒。"
+        },
+        {
+          id: 4,
+          tag: "情境",
+          stem: "Para enviar una carta, en esta plaza ___ una oficina de correos. La oficina ___ detrás del ayuntamiento.",
+          options: ["está / hay", "hay / está", "hay / hay", "está / está"],
+          answer: 1,
+          explanation: "正确依据：第一空首次引入“有一家邮局”，用 hay；第二空 La oficina 已特指，说明位置用 está。其余选项：está / hay 第一空误用定位特指且第二空误用存在表达；hay / hay 第二空误用存在表达；está / está 第一空误用定位特指。"
+        },
+        {
+          id: 5,
+          tag: "迁移",
+          stem: "En el hotel ___ una recepción pequeña. La recepción ___ a la derecha de la entrada.",
+          options: ["está / hay", "hay / hay", "hay / está", "está / está"],
+          answer: 2,
+          explanation: "正确依据：第一空在酒店场景中首次引入“有一个小前台”，用 hay；第二空 La recepción 已特指，定位其位置用 está。其余选项：está / hay 第一空误用定位特指且第二空误用存在表达；hay / hay 第二空误用存在表达；está / está 第一空误用定位特指。"
+        }
+      ];
+
+      const form = document.getElementById("quizForm");
+      const message = document.getElementById("message");
+      const progressText = document.getElementById("progressText");
+      const roundText = document.getElementById("roundText");
+      const progressFill = document.getElementById("progressFill");
+      const scoreBox = document.getElementById("scoreBox");
+      const submitBtn = document.getElementById("submitBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let currentQuestions = allQuestions.slice();
+      let answers = {};
+      let submitted = false;
+      let isRetryRound = false;
+
+      function letterOf(index) {
+        return String.fromCharCode(65 + index);
+      }
+
+      function updateProgress() {
+        const total = currentQuestions.length;
+        const answered = currentQuestions.filter(function (q) {
+          return answers[q.id] !== undefined;
+        }).length;
+
+        progressText.textContent = "已作答 " + answered + " / " + total;
+        roundText.textContent = isRetryRound ? "当前轮次：只练错题" : "当前轮次：全部题目";
+        progressFill.style.width = total > 0 ? (answered / total * 100) + "%" : "0%";
+      }
+
+      function hideMessage() {
+        message.textContent = "";
+        message.classList.remove("show");
+      }
+
+      function renderQuiz() {
+        form.innerHTML = "";
+
+        currentQuestions.forEach(function (q, index) {
+          const card = document.createElement("section");
+          card.className = "question-card";
+          card.id = "q-" + q.id;
+          card.dataset.id = String(q.id);
+
+          const head = document.createElement("div");
+          head.className = "q-head";
+
+          const number = document.createElement("span");
+          number.className = "q-number";
+          number.textContent = "第 " + (index + 1) + " 题";
+
+          const tag = document.createElement("span");
+          tag.className = "q-tag";
+          tag.textContent = q.tag;
+
+          head.appendChild(number);
+          head.appendChild(tag);
+          card.appendChild(head);
+
+          const stem = document.createElement("p");
+          stem.className = "q-stem";
+          stem.textContent = q.stem;
+          card.appendChild(stem);
+
+          const optionsWrap = document.createElement("div");
+          optionsWrap.className = "options";
+
+          q.options.forEach(function (optText, optIndex) {
+            const label = document.createElement("label");
+            label.className = "opt";
+            label.dataset.index = String(optIndex);
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q-" + q.id;
+            radio.value = String(optIndex);
+            radio.checked = answers[q.id] === optIndex;
+
+            if (answers[q.id] === optIndex) {
+              label.classList.add("selected");
+            }
+
+            radio.addEventListener("change", function () {
+              if (submitted) return;
+              answers[q.id] = optIndex;
+              card.classList.remove("missing");
+
+              const labels = card.querySelectorAll("label.opt");
+              labels.forEach(function (item) {
+                item.classList.remove("selected");
+              });
+              label.classList.add("selected");
+
+              hideMessage();
+              updateProgress();
+            });
+
+            const letter = document.createElement("span");
+            letter.className = "opt-letter";
+            letter.textContent = letterOf(optIndex);
+
+            const text = document.createElement("span");
+            text.className = "opt-text";
+            text.textContent = optText;
+
+            label.appendChild(radio);
+            label.appendChild(letter);
+            label.appendChild(text);
+            optionsWrap.appendChild(label);
+          });
+
+          card.appendChild(optionsWrap);
+
+          const feedback = document.createElement("div");
+          feedback.className = "feedback";
+          card.appendChild(feedback);
+
+          form.appendChild(card);
+        });
+
+        updateProgress();
+      }
+
+      function submitQuiz() {
+        if (submitted) return;
+
+        const missingQuestions = currentQuestions.filter(function (q) {
+          return answers[q.id] === undefined;
+        });
+
+        if (missingQuestions.length > 0) {
+          const missingNumbers = missingQuestions.map(function (q) {
+            const idx = currentQuestions.findIndex(function (item) {
+              return item.id === q.id;
+            });
+            return "第 " + (idx + 1) + " 题";
+          });
+
+          message.textContent = "还有 " + missingNumbers.join("、") + " 未作答，请完成后再交卷。";
+          message.classList.add("show");
+
+          missingQuestions.forEach(function (q) {
+            const card = document.getElementById("q-" + q.id);
+            if (card) card.classList.add("missing");
+          });
+
+          const firstMissing = missingQuestions[0];
+          const firstCard = document.getElementById("q-" + firstMissing.id);
+          if (firstCard) {
+            firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            const firstRadio = firstCard.querySelector("input[type='radio']");
+            if (firstRadio) {
+              firstRadio.focus({ preventScroll: true });
+            }
+          }
+          return;
+        }
+
+        hideMessage();
+        submitted = true;
+
+        let score = 0;
+
+        currentQuestions.forEach(function (q) {
+          const card = document.getElementById("q-" + q.id);
+          const chosen = answers[q.id];
+          const isCorrect = chosen === q.answer;
+
+          if (isCorrect) score += 1;
+
+          card.classList.remove("correct", "wrong");
+          card.classList.add(isCorrect ? "correct" : "wrong");
+
+          const radios = card.querySelectorAll("input[type='radio']");
+          radios.forEach(function (radio) {
+            radio.disabled = true;
+          });
+
+          const labels = card.querySelectorAll("label.opt");
+          labels.forEach(function (label, optIndex) {
+            label.classList.remove("selected", "correct", "wrong");
+
+            if (optIndex === chosen) {
+              label.classList.add("selected");
+            }
+            if (optIndex === q.answer) {
+              label.classList.add("correct");
+            }
+            if (optIndex === chosen && !isCorrect) {
+              label.classList.add("wrong");
+            }
+
+            const oldBadge = label.querySelector(".badge");
+            if (oldBadge) oldBadge.remove();
+
+            const badge = document.createElement("span");
+            badge.className = "badge";
+
+            if (optIndex === chosen && optIndex === q.answer) {
+              badge.textContent = "你的选择 / 正确答案";
+            } else if (optIndex === chosen) {
+              badge.textContent = "你的选择";
+            } else if (optIndex === q.answer) {
+              badge.textContent = "正确答案";
+            }
+
+            if (badge.textContent) {
+              label.appendChild(badge);
+            }
+          });
+
+          const feedback = card.querySelector(".feedback");
+          const chosenText = letterOf(chosen) + ". " + q.options[chosen];
+          const correctText = letterOf(q.answer) + ". " + q.options[q.answer];
+
+          feedback.innerHTML =
+            "<div class='answer-line'><strong>你的选择：</strong>" + chosenText +
+            " ｜ <strong>正确答案：</strong>" + correctText + "</div>" +
+            "<div class='explain'>" + q.explanation + "</div>";
+          feedback.classList.add("show");
+        });
+
+        scoreBox.textContent = "本轮得分：" + score + " / " + currentQuestions.length;
+        scoreBox.classList.add("show");
+
+        submitBtn.style.display = "none";
+        resetBtn.style.display = "inline-block";
+        retryBtn.style.display = score < currentQuestions.length ? "inline-block" : "none";
+
+        updateProgress();
+      }
+
+      function retryWrongQuestions() {
+        if (!submitted) return;
+
+        const wrongQuestions = currentQuestions.filter(function (q) {
+          return answers[q.id] !== q.answer;
+        });
+
+        if (wrongQuestions.length === 0) {
+          retryBtn.style.display = "none";
+          return;
+        }
+
+        currentQuestions = wrongQuestions.slice();
+        answers = {};
+        submitted = false;
+        isRetryRound = true;
+
+        hideMessage();
+        scoreBox.textContent = "";
+        scoreBox.classList.remove("show");
+
+        submitBtn.style.display = "inline-block";
+        retryBtn.style.display = "none";
+        resetBtn.style.display = "inline-block";
+
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetAll() {
+        currentQuestions = allQuestions.slice();
+        answers = {};
+        submitted = false;
+        isRetryRound = false;
+
+        hideMessage();
+        scoreBox.textContent = "";
+        scoreBox.classList.remove("show");
+
+        submitBtn.style.display = "inline-block";
+        retryBtn.style.display = "none";
+        resetBtn.style.display = "none";
+
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      submitBtn.addEventListener("click", submitQuiz);
+      retryBtn.addEventListener("click", retryWrongQuestions);
+      resetBtn.addEventListener("click", resetAll);
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
